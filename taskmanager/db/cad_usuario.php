@@ -1,25 +1,16 @@
 <?php
-require_once ("conexao.php");//conecta ao banco de dados
+require_once("conexao.php"); // conecta ao banco de dados
 
-$name = $_POST['name'];
-$email = $_POST['email'];
-$password = md5($_POST['password']);// MD5 Criptografia
-// Insert users
-$sql = "INSERT INTO users (name, email, password) VALUES ('$name', '$email', '$password')";
-    $resultado = mysqli_query($con, $sql);
+$name = $_POST['name'] ?? '';
+$email = $_POST['email'] ?? '';
+$password = md5($_POST['password'] ?? ''); // hash MD5 (mantido por compatibilidade com a base)
 
-if($resultado == true){
-    header("Location:http://localhost/ciag/taskmanager/home.php");
+$stmt = mysqli_prepare($con, "INSERT INTO users (name, email, password) VALUES (?, ?, ?)");
+mysqli_stmt_bind_param($stmt, "sss", $name, $email, $password);
+
+if (mysqli_stmt_execute($stmt)) {
+    header("Location: ../index.php");
+    exit;
 }
 
-?>
-
-
-
-
-
-
-
-
-
-
+echo "Não foi possível criar a conta.";

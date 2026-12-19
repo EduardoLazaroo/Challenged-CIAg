@@ -1,19 +1,15 @@
 <?php
-require('check_session.php');// Checando Sessão
-require_once ("conexao.php");//conecta ao banco de dados
+require('check_session.php'); // checando sessão
+require_once("conexao.php"); // conecta ao banco de dados
 
-$titulo = $_POST['titulo'];
-$datatempo = $_POST['datatempo'];
-$descricao = $_POST['descricao'];
-$idTask = $_POST["idTask"];
-// Update
-$query = "UPDATE task 
-set titulo = '$titulo', datatempo = '$datatempo', descricao = '$descricao' 
-WHERE id_task = '$idTask'";
+$titulo = $_POST['titulo'] ?? '';
+$datatempo = $_POST['datatempo'] ?? '';
+$descricao = $_POST['descricao'] ?? '';
+$idTask = (int) ($_POST["idTask"] ?? 0);
 
-$resultado = mysqli_query($con, $query);
+$stmt = mysqli_prepare($con, "UPDATE task SET titulo = ?, datatempo = ?, descricao = ? WHERE id_task = ?");
+mysqli_stmt_bind_param($stmt, "sssi", $titulo, $datatempo, $descricao, $idTask);
+mysqli_stmt_execute($stmt);
 
-if($resultado == true){
-    echo($query);
-    header("Location:http://localhost/ciag/taskmanager/home.php");
-}
+header("Location: ../home.php");
+exit;

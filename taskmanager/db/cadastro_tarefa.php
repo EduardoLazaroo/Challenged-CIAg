@@ -1,15 +1,14 @@
 <?php
-require('check_session.php');// Checando Sessão
-require_once ("conexao.php");//conecta ao banco de dados
+require('check_session.php'); // checando sessão
+require_once("conexao.php"); // conecta ao banco de dados
 
-$titulo = $_POST['titulo'];
-$datatempo = $_POST['datatempo'];
-$descricao = $_POST['descricao'];
-// Insert task
-$query = "INSERT INTO task (titulo, datatempo, descricao) VALUES ('$titulo', '$datatempo', '$descricao')";
+$titulo = $_POST['titulo'] ?? '';
+$datatempo = $_POST['datatempo'] ?? '';
+$descricao = $_POST['descricao'] ?? '';
 
-$resultado = mysqli_query($con, $query);
+$stmt = mysqli_prepare($con, "INSERT INTO task (titulo, datatempo, descricao) VALUES (?, ?, ?)");
+mysqli_stmt_bind_param($stmt, "sss", $titulo, $datatempo, $descricao);
+mysqli_stmt_execute($stmt);
 
-if($resultado == true){
-    header("Location:http://localhost/ciag/taskmanager/home.php");
-}
+header("Location: ../home.php");
+exit;
