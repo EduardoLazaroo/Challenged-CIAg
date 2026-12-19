@@ -111,7 +111,7 @@ strong{
 }
 
 .bodybox tr{
-    line-break: anywhere;
+    overflow-wrap: anywhere;
 }
 
 .bodybox tr.trTitle{
@@ -133,6 +133,7 @@ strong{
     border-radius: 10px;
     background-color: rgb(8, 22, 127);
     color: white;
+    white-space: nowrap;
     transition: 0.5s;
 }
 
@@ -150,7 +151,28 @@ strong{
     border-radius: 10px;
     background: rgb(180, 5, 5);
     color: white;
+    white-space: nowrap;
     transition: 0.5s;
+}
+
+/* Telas pequenas: a tabela rola na horizontal em vez de espremer as colunas */
+@media (max-width: 700px) {
+    .bodybox{
+        overflow-x: auto;
+    }
+
+    .bodybox table{
+        table-layout: auto;
+        min-width: 680px;
+    }
+
+    .bodybox tr{
+        overflow-wrap: normal;
+    }
+
+    .bodybox tr.trTitle{
+        font-size: 18px;
+    }
 }
 
 .bodybox td a.btnDel:hover{

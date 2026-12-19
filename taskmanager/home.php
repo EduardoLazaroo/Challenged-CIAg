@@ -2,7 +2,7 @@
 require('db/check_session.php');// Checando Sessão
 require_once ("db/conexao.php");//conecta ao banco de dados
 
-$dados = mysqli_query($con, "SELECT * FROM task")->fetch_all(MYSQLI_ASSOC);/* traz os dados em chave e valor, acessa não somente o primeiro id*/
+$dados = mysqli_query($con, "SELECT * FROM task")->fetch_all(MYSQLI_ASSOC); // todas as tarefas, como arrays associativos
 ?>
 
 <!DOCTYPE html>
@@ -25,11 +25,6 @@ $dados = mysqli_query($con, "SELECT * FROM task")->fetch_all(MYSQLI_ASSOC);/* tr
     <header>
         <nav>
             <a class="logo" href="#">Task<strong>Manager</strong>.</a>
-            <!-- <div class="sidebar">
-                <a href="">Tela</a>
-                <a href="">Tela</a>
-                <a href="">Tela</a>
-            </div> -->
             <a class="sair" href="db/sair.php">Sair</a>
         </nav>
     </header>
@@ -49,9 +44,9 @@ $dados = mysqli_query($con, "SELECT * FROM task")->fetch_all(MYSQLI_ASSOC);/* tr
                     </tr>
                     <?php foreach($dados as $valor) { ?>
                         <tr>
-                            <td><?php echo($valor["titulo"]) ?></td>
+                            <td><?php echo htmlspecialchars($valor["titulo"]) ?></td>
                             <td><?php echo(date("d/m/Y H:i", strtotime($valor["datatempo"]))) ?></td>
-                            <td><?php echo($valor["descricao"]) ?></td>
+                            <td><?php echo nl2br(htmlspecialchars($valor["descricao"])) ?></td>
                             <td>
                                 <a class="btnEdit" href="editar_tarefas.php?id_task=<?php echo($valor["id_task"]) ?>">Editar</a>
                                 <a class="btnDel" href="db/deletar_tarefa.php?id_task=<?php echo($valor["id_task"]) ?>">Deletar</a>
