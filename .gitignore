@@ -1,0 +1,11 @@
+# Sistema operacional / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Ambiente
+.env
+
+# Logs
+*.log
