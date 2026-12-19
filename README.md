@@ -1,83 +1,134 @@
-Desafio Ciag - TaskManager.
+# TaskManager — Desafio CIAg
 
-Sistema de Tarefas Diárias com PHP
+Sistema web de tarefas diárias em PHP e MySQL, com cadastro de usuário, login e CRUD de tarefas (título, data/hora e descrição).
 
-Conteúdo do Sistema
-- Cadastro do Usuário Padrão
-- Sistema de Login
-- Cadastro de tarefa
-- Listagem de tarefas
-- Edição de Tarefa
-- Exclusão de tarefa
+![PHP](https://img.shields.io/badge/PHP-7.4-777BB4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-MariaDB-4479A1?logo=mysql&logoColor=white)
+![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
+> Contexto: desafio técnico proposto pela CIAg em maio de 2022, com prazo de poucos dias, pedindo um sistema de tarefas em PHP com cadastro, edição e exclusão. Projeto mantido como registro.
 
-Usuário Cadastrado na Base:
+## Sobre
 
-- teste@teste.com
-- teste
+O enunciado pedia um gerenciador de tarefas em que cada tarefa tivesse título, data/hora e descrição, com cadastro, edição e exclusão. Além disso, o sistema tem cadastro de usuário e login, e a lista só é exibida para quem está autenticado.
 
--------- // -------- // --------
+É PHP puro com `mysqli`: as telas ficam na raiz de `taskmanager/` e os scripts que gravam no banco ficam em `taskmanager/db/`. Toda página interna passa por `check_session.php`, que manda de volta para o login quem não tem sessão. As consultas usam *prepared statements*, e o conteúdo das tarefas é escapado antes de ir para o HTML.
 
-Como funciona o TaskManager?
+O layout é CSS próprio, sem framework. No cadastro de usuário, um script verifica em tempo real se as duas senhas digitadas são iguais (borda verde ou vermelha).
 
-Tela de Login 
+## Funcionalidades
 
-![Screenshot_1](https://user-images.githubusercontent.com/78938620/166270005-951ca27b-4729-45a1-b436-7a6e58307172.png)
+- Cadastro de usuário (senha guardada como hash MD5)
+- Login e logout com sessão
+- Listagem de todas as tarefas
+- Cadastro, edição e exclusão de tarefas
+- Proteção das páginas e ações internas por sessão
 
-- Para acessar o Home da página é necessário estar cadastrado no banco de dados.
-- É necessário login(e-mail) e senha.
+## Demonstração
 
-- Se não possuir conta deverá criar uma conta (cadastro).
-----
+> Dados do dump de exemplo `database/taskmanager.sql`.
 
-Cadastro
+| Login | Cadastro de usuário |
+|---|---|
+| ![Login](docs/screenshots/01-login.png) | ![Cadastro de usuário](docs/screenshots/02-cadastro-usuario.png) |
 
-![Screenshot_2](https://user-images.githubusercontent.com/78938620/166270031-9eeb4cf0-100e-4f84-ae10-dcd7f83439fb.png)
+![Lista de tarefas](docs/screenshots/03-tarefas.png)
 
-- No cadastro de usuário você deve inserir:
+| Nova tarefa | Editar tarefa |
+|---|---|
+| ![Nova tarefa](docs/screenshots/04-cadastro-tarefa.png) | ![Editar tarefa](docs/screenshots/05-editar-tarefa.png) |
 
-Nome
-E-mail (Login)
-Senha
+No celular, a tabela rola na horizontal:
 
-- Você deve repetir a senha, se elas se coincidirem acendera uma confirmação de senha em verde, se não ficara vermelho.
-- Toda senha é criptografada (md5).
+<img src="docs/screenshots/06-tarefas-mobile.png" alt="Lista de tarefas no celular" width="260">
 
-![Screenshot_3](https://user-images.githubusercontent.com/78938620/166269940-6d331069-c0dd-4939-9055-ee14bdbc621b.png)
-![Screenshot_4](https://user-images.githubusercontent.com/78938620/166269943-fe616881-913c-495c-b025-72042fbf7e2e.png)
+## Tecnologias
 
-- Volte para Tela de Login caso já possua acesso ao sistema.
-----
+| Camada | Tecnologia |
+|---|---|
+| Back-end | PHP 7.4 (mysqli, prepared statements, sessões) |
+| Banco de dados | MySQL / MariaDB |
+| Front-end | HTML, CSS próprio, JavaScript (validação de senha), Google Fonts |
 
-Home
+## Estrutura do projeto
 
-![Screenshot_5](https://user-images.githubusercontent.com/78938620/166270154-b577b690-0090-4cf4-a137-c67a168605d3.png)
+```
+database/
+└── taskmanager.sql          # tabelas users e task + dados de exemplo
+taskmanager/
+├── index.php                # login
+├── cadastro.php             # cadastro de usuário
+├── home.php                 # lista de tarefas
+├── cadastro_tarefa.php      # formulário de nova tarefa
+├── editar_tarefas.php       # formulário de edição
+├── login.css, style.css
+├── img/
+└── db/
+    ├── conexao.php          # conexão (variáveis de ambiente)
+    ├── check_session.php    # proteção das páginas internas
+    ├── verifica_login.php, sair.php, cad_usuario.php
+    └── cadastro_tarefa.php, editar_tarefa.php, deletar_tarefa.php
+```
 
-- A Navbar é composta pelo logo 'TaskManager.' e a opção de 'Sair' (que executa um session_destroy).
+## Como executar
 
-- No canto superior esquerdo temos em verde o botão de "cadastrar Tarefa".
-- No cadastro de tarefa podemos inserir: 'Título', 'Data/Hora', 'Descrição'. No canto superior é possível 'Voltar' para a Home.
+### Pré-requisitos
 
-![Screenshot_6](https://user-images.githubusercontent.com/78938620/166270222-996d0e60-0154-4530-bb30-8dba3bcd26e5.png)
+- PHP 7.4+ com a extensão `mysqli` (XAMPP/WAMP servem)
+- MySQL 5.7+ ou MariaDB
 
-- A listagem acessa ao banco de dados e retornar todas as tarefas e seus valores inseridos na hora de 'Cadastrar Tarefa'.
-- Toda tarefa possuí um btn 'Editar' e btn 'Deletar'.
+### Banco de dados
 
-![Screenshot_7](https://user-images.githubusercontent.com/78938620/166270310-c2270155-9a12-4d0b-89f6-cd84a2a56fea.png)
+```bash
+mysql -u root -e "CREATE DATABASE taskmanager"
+mysql -u root taskmanager < database/taskmanager.sql
+```
 
-----
+Usuário de demonstração incluído no dump: `teste@teste.com`, senha `teste`. Também dá para criar uma conta pela tela de cadastro.
 
-Deletar Tarefa
+### Variáveis de ambiente
 
-- O btn Deletar através da listagem acessa ao Banco de Dados e executa 'Delete' (através do idTask).
-- A task é excluida da Listagem e da Base.
+| Variável | Padrão |
+|---|---|
+| `DB_HOST` | `localhost` |
+| `DB_USER` | `root` |
+| `DB_PASSWORD` | (vazio) |
+| `DB_NAME` | `taskmanager` |
 
-Editar Tarefa
+### Rodando
 
-![Screenshot_8](https://user-images.githubusercontent.com/78938620/166270339-766df8ac-3951-4001-a7c2-dec4fb41cc72.png)
+Com XAMPP/WAMP, copie a pasta `taskmanager` para o `htdocs` e acesse `http://localhost/taskmanager/`. Ou, com o servidor embutido:
 
-- O btn Editar acessa a uma page idêntica a de 'Cadastrar Tarefa'.
-- Quando acessada é possível que realizemos a edição de um campo que já possui um valor predefinido, basta agora 'Editar' que o Update acontece.
-- Você é redirecionado para tela Home.
+```bash
+cd taskmanager
+php -S localhost:8000
+```
 
-![Screenshot_9](https://user-images.githubusercontent.com/78938620/166273249-8929f42c-2722-4bec-8140-bb9dc77cad59.png)
+Com Docker (a imagem oficial do PHP não traz `mysqli`, por isso o build):
+
+```bash
+docker network create taskmanager
+docker run -d --name db --network taskmanager -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 mariadb:10.6
+docker exec db mariadb -uroot -e "CREATE DATABASE taskmanager"
+docker exec -i db mariadb -uroot taskmanager < database/taskmanager.sql
+
+printf 'FROM php:7.4-apache\nRUN docker-php-ext-install mysqli\n' | docker build -t php74-mysqli -
+docker run --rm -p 8080:80 --network taskmanager -e DB_HOST=db \
+  -v "$PWD/taskmanager":/var/www/html/taskmanager php74-mysqli
+```
+
+Acesse `http://localhost:8080/taskmanager/`.
+
+## Limitações conhecidas
+
+- As senhas usam MD5, como na entrega original; hoje o recomendado é `password_hash`.
+- As tarefas não são vinculadas ao usuário: todos os usuários logados veem a mesma lista.
+- A confirmação de senha no cadastro é só visual; o formulário envia mesmo com senhas diferentes.
+
+## Autor
+
+**Eduardo Lázaro** — [GitHub](https://github.com/EduardoLazaroo) · [LinkedIn](https://www.linkedin.com/in/eduardo-lazaro666/)
+
+## Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
